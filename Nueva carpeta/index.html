@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plantilla Canvas — Totalmente Responsiva</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --accent:#4a63d8;
+      --muted:#6b7280;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Inter,system-ui;background:var(--bg);color:#111}
+
+    header{background:linear-gradient(90deg,var(--accent),#6e8efb);padding:25px 12px;color:white;text-align:center}
+    header h1{font-size:1.5rem;margin-bottom:4px}
+
+    nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;background:#0f172a;padding:10px}
+    nav a{color:white;text-decoration:none;background:rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;font-weight:600}
+
+    .wrap{max-width:1100px;margin:auto;padding:15px}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:20px}
+
+    main,aside{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 5px 16px rgba(0,0,0,.08)}
+    h2{margin-bottom:10px}
+
+    .canvas-wrap{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    canvas{width:100%;height:420px;border:1px solid #ddd;border-radius:10px;background:white}
+
+    .controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+    .controls > *{padding:8px 12px;border-radius:8px;border:1px solid #ddd;background:white}
+
+    /* Imagenes responsivas */
+    img{width:100%;border-radius:12px}
+
+    footer{text-align:center;color:var(--muted);padding:20px;margin-top:25px}
+
+    /* RESPONSIVE COMPLETO */
+    @media(max-width:900px){
+      .grid{grid-template-columns:1fr}
+      canvas{height:320px}
+    }
+    @media(max-width:600px){
+      header h1{font-size:1.2rem}
+      nav a{padding:6px 10px;font-size:.9rem}
+      canvas{height:260px}
+    }
+    @media(max-width:420px){
+      canvas{height:220px}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Plantilla Web Responsiva con Canvas</h1>
+  <p>Compatible con celular, tablet y computadora</p>
+</header>
+
+<nav>
+  <a href="#inicio">Inicio</a>
+  <a href="#canvas">Canvas</a>
+  <a href="#info">Info</a>
+</nav>
+
+<div class="wrap">
+  <div class="grid">
+
+    <main id="canvas">
+      <h2>Área de dibujo</h2>
+      <p style="color:var(--muted);font-size:.9rem">Dibuja usando color, grosor y borrador. Guarda como PNG.</p>
+
+      <div class="canvas-wrap">
+        <canvas id="draw"></canvas>
+
+        <div class="controls">
+          <button class="color" data-color="#111827" style="background:#111827"></button>
+          <button class="color" data-color="#ef4444" style="background:#ef4444"></button>
+          <button class="color" data-color="#10b981" style="background:#10b981"></button>
+          <label>Grosor <input id="size" type="range" min="1" max="40" value="4"></label>
+          <button id="eraser">Borrar</button>
+          <button id="clear">Limpiar</button>
+          <button id="save">Guardar PNG</button>
+        </div>
+      </div>
+
+      <h3 style="margin-top:22px">Imágenes extra</h3>
+      <img src="WhatsApp Image 2025-12-06 at 1.16.02 PM.jpeg" alt="extra1" style="margin-bottom:14px">
+      <img src="WhatsApp Image 2025-12-06 at 1.14.39 PM (1).jpeg" alt="extra2">
+    </main>
+
+    <aside id="info">
+      <h3>Información</h3>
+      <p style="color:var(--muted);font-size:.9rem">Esta página fue optimizada para verse perfecta en cualquier pantalla.</p>
+      <ul>
+        <li>Canvas responsivo</li>
+        <li>Imágenes adaptables</li>
+        <li>Controles táctiles</li>
+        <li>Diseño fluido</li>
+      </ul>
+    </aside>
+
+  </div>
+</div>
+
+<footer>© 2025 — Página Canvas Responsiva</footer>
+
+<script>
+  const canvas=document.getElementById('draw');
+  const ctx=canvas.getContext('2d');
+
+  function resize(){
+    const ratio=window.devicePixelRatio||1;
+    const w=canvas.clientWidth;
+    const h=canvas.clientHeight;
+    canvas.width=w*ratio;
+    canvas.height=h*ratio;
+    ctx.scale(ratio,ratio);
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+  }
+
+  window.addEventListener('resize',resize);
+  resize();
+
+  let drawing=false,last={x:0,y:0},color='#111827',size=4,erase=false;
+
+  function pos(e){const r=canvas.getBoundingClientRect();return{ x:(e.clientX||e.touches?.[0].clientX)-r.left, y:(e.clientY||e.touches?.[0].clientY)-r.top }}
+
+  canvas.onmousedown=e=>{drawing=true;last=pos(e)};
+  canvas.onmouseup=()=>drawing=false;
+  canvas.onmousemove=e=>{
+    if(!drawing) return;
+    const p=pos(e);
+    ctx.strokeStyle=erase?'#fff':color;
+    ctx.lineWidth=size;
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;
+  }
+
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;last=pos(e)});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.strokeStyle=erase?'#fff':color;ctx.lineWidth=size;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+  canvas.addEventListener('touchend',()=>drawing=false);
+
+  document.querySelectorAll('.color').forEach(btn=>btn.onclick=()=>{color=btn.dataset.color;erase=false});
+  sizeInput=document.getElementById('size'); sizeInput.oninput=e=>size=e.target.value;
+  document.getElementById('eraser').onclick=()=>erase=true;
+  document.getElementById('clear').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+  document.getElementById('save').onclick=()=>{const link=document.createElement('a');link.href=canvas.toDataURL();link.download='dibujo.png';link.click()};
+</script>
+</body>
+</html>
